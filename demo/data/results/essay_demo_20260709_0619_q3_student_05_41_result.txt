@@ -1,0 +1,8 @@
+학생: essay_demo_20260709_0619_q3_student_05_41
+점수: 10/100
+
+[점수 부여 이유]
+The answer fails to explain the rationale behind separating n8n workflows into distinct stages, nor does it discuss the approval process or benefits of a human‑in‑the‑loop design. It incorrectly states that step separation is unimportant and that teacher intervention slows down the system, which contradicts the rubric’s emphasis on stability, responsibility, maintainability, error isolation, and instructor control. According to the rubric, this corresponds to the 0–2 point range for question 3.
+
+[피드백]
+Your response does not address why n8n workflows are divided into separate stages or how teacher approval contributes to system reliability and accountability. To improve, explain how each stage (content analysis, problem/rubric generation, instructor review, sub‑agent grading, report creation) isolates errors, ensures consistency, and preserves instructor oversight.

@@ -1,0 +1,388 @@
+{
+  "exportType": "sanitized_public_documentation_export",
+  "source": {
+    "n8nBaseUrl": "http://localhost:5678/",
+    "verifiedWith": "n8n MCP",
+    "verifiedAt": "2026-07-16",
+    "timezone": "Asia/Seoul"
+  },
+  "sanitization": {
+    "removed": [
+      "credentials",
+      "credential ids",
+      "API keys",
+      "project sharing metadata",
+      "personal account email",
+      "n8n internal version ids",
+      "pin data"
+    ],
+    "notes": [
+      "This file is intended for GitHub documentation and architecture review.",
+      "Reconnect Ollama credentials manually after importing or rebuilding workflows in n8n.",
+      "Do not publish raw-export files because they may contain local credential references or personal metadata."
+    ]
+  },
+  "runtimeRequirements": {
+    "n8n": "local n8n instance",
+    "localLlm": {
+      "provider": "Ollama",
+      "baseUrl": "http://localhost:11434",
+      "model": "gpt-oss:latest",
+      "credentialNameToCreate": "Local Ollama - localhost 11434"
+    },
+    "localFolders": {
+      "materials": "/data/materials",
+      "generated": "/data/generated",
+      "approved": "/data/approved",
+      "answers": "/data/answers",
+      "results": "/data/results"
+    }
+  },
+  "workflowMap": {
+    "primaryProductionPath": [
+      "수업 자료 수집 및 루브릭 초안 생성 - 폴링 대체",
+      "교강사 검토 및 /data/approved/rubric_approved.md 승인",
+      "서술형 답안 채점 메인 파이프라인 - 폴링 대체",
+      "서술형 답안 채점 하위 에이전트 - 로컬 Ollama"
+    ],
+    "subWorkflowCalls": [
+      {
+        "caller": "서술형 답안 채점 메인 파이프라인 - 폴링 대체",
+        "callee": "서술형 답안 채점 하위 에이전트 - 로컬 Ollama",
+        "mode": "one student answer per execution"
+      },
+      {
+        "caller": "서술형 답안 채점 메인 파이프라인 - 로컬 Ollama",
+        "callee": "서술형 답안 채점 하위 에이전트 - 로컬 Ollama",
+        "mode": "one student answer per execution"
+      },
+      {
+        "caller": "데모 답안 파일 채점 - 하위 에이전트 호출",
+        "callee": "서술형 답안 채점 하위 에이전트 - 로컬 Ollama",
+        "mode": "each submitted demo item"
+      },
+      {
+        "caller": "채점 하위 에이전트 gpt-oss 연결 확인",
+        "callee": "서술형 답안 채점 하위 에이전트 - 로컬 Ollama",
+        "mode": "single sample answer"
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "LnEK1dmKL4jnjbYp",
+      "name": "수업 자료 수집 및 루브릭 초안 생성 - 폴링 대체",
+      "activeOnSource": true,
+      "nodeCount": 10,
+      "category": "production",
+      "purpose": "수업 자료 폴더를 주기적으로 확인해 새 자료를 요약하고 서술형 문제 및 루브릭 초안을 생성한다.",
+      "trigger": {
+        "type": "scheduleTrigger",
+        "description": "1분마다 /data/materials/*를 읽는다."
+      },
+      "inputs": [
+        "/data/materials/*"
+      ],
+      "outputs": [
+        "/data/generated/{material}_rubric_draft_{timestamp}.md"
+      ],
+      "nodes": [
+        {"name": "Poll Course Materials Folder", "type": "n8n-nodes-base.scheduleTrigger", "role": "1분 간격 폴링 트리거"},
+        {"name": "Read Material Files", "type": "n8n-nodes-base.readWriteFile", "role": "/data/materials/* 파일 읽기"},
+        {"name": "Extract Material Text", "type": "n8n-nodes-base.extractFromFile", "role": "자료 파일에서 UTF-8 텍스트 추출"},
+        {"name": "Filter New Material Files", "type": "n8n-nodes-base.code", "role": "파일명과 텍스트 길이/일부 내용으로 중복 처리 방지"},
+        {"name": "Summarize Concepts and Objectives", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "핵심 개념, 학습 목표, 개념 관계, 평가 쟁점 요약"},
+        {"name": "Normalize Material Summary", "type": "n8n-nodes-base.code", "role": "Ollama 응답 필드 정규화"},
+        {"name": "Generate Questions and Rubric", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "서술형 문제 3개와 0~10점 루브릭 초안 생성"},
+        {"name": "Prepare Rubric Draft File", "type": "n8n-nodes-base.code", "role": "초안 마크다운과 저장 경로 구성"},
+        {"name": "Convert Draft Markdown to File", "type": "n8n-nodes-base.convertToFile", "role": "마크다운 문자열을 파일 바이너리로 변환"},
+        {"name": "Write Rubric Draft", "type": "n8n-nodes-base.readWriteFile", "role": "/data/generated에 루브릭 초안 저장"}
+      ],
+      "connectionSummary": "폴더 폴링 -> 파일 읽기 -> 텍스트 추출 -> 신규 자료 필터 -> Ollama 요약 -> 요약 정규화 -> Ollama 문제/루브릭 생성 -> 초안 파일 준비 -> 파일 변환 -> 저장",
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ]
+    },
+    {
+      "id": "N37QGfXmO3Jg4WdU",
+      "name": "수업 자료 수집 및 루브릭 초안 생성 - 로컬 Ollama",
+      "activeOnSource": false,
+      "nodeCount": 9,
+      "category": "alternative",
+      "purpose": "파일 추가 이벤트를 직접 감시해 수업 자료 요약과 루브릭 초안 생성을 수행한다.",
+      "trigger": {
+        "type": "localFileTrigger",
+        "description": "/data/materials 폴더에 파일이 add될 때 실행"
+      },
+      "inputs": [
+        "/data/materials/{new_file}"
+      ],
+      "outputs": [
+        "/data/generated/{material}_rubric_draft_{timestamp}.md"
+      ],
+      "nodes": [
+        {"name": "Watch New Course Materials", "type": "n8n-nodes-base.localFileTrigger", "role": "새 수업 자료 파일 감시"},
+        {"name": "Read Material File", "type": "n8n-nodes-base.readWriteFile", "role": "트리거가 전달한 파일 읽기"},
+        {"name": "Extract Material Text", "type": "n8n-nodes-base.extractFromFile", "role": "자료 텍스트 추출"},
+        {"name": "Summarize Concepts and Objectives", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "자료 요약"},
+        {"name": "Normalize Material Summary", "type": "n8n-nodes-base.code", "role": "응답 정규화"},
+        {"name": "Generate Questions and Rubric", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "문항 및 루브릭 초안 생성"},
+        {"name": "Prepare Rubric Draft File", "type": "n8n-nodes-base.code", "role": "저장 파일명과 마크다운 구성"},
+        {"name": "Convert Draft Markdown to File", "type": "n8n-nodes-base.convertToFile", "role": "파일 변환"},
+        {"name": "Write Rubric Draft", "type": "n8n-nodes-base.readWriteFile", "role": "초안 저장"}
+      ],
+      "connectionSummary": "파일 감시 -> 파일 읽기 -> 텍스트 추출 -> Ollama 요약 -> 정규화 -> Ollama 루브릭 생성 -> 파일 준비 -> 파일 변환 -> 저장",
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ]
+    },
+    {
+      "id": "WUwqo7qeJlb7PoTy",
+      "name": "서술형 답안 채점 메인 파이프라인 - 폴링 대체",
+      "activeOnSource": true,
+      "nodeCount": 30,
+      "category": "production",
+      "purpose": "승인된 루브릭 변경을 폴링으로 감지하고, 학생 답안을 하위 채점 에이전트에 넘겨 결과 파일과 분석 산출물을 만든다.",
+      "trigger": {
+        "type": "scheduleTrigger",
+        "description": "승인 루브릭 폴더를 주기적으로 확인"
+      },
+      "inputs": [
+        "/data/approved/rubric_approved.md",
+        "/data/answers/*.txt"
+      ],
+      "outputs": [
+        "/data/results/{student_id}_result.txt",
+        "/data/results/{student_id}_result.json",
+        "/data/results/{student_id}_study_guide.md",
+        "/data/results/class_analytics.md",
+        "/data/results/grading_results.xlsx"
+      ],
+      "nodes": [
+        {"name": "Poll Approved Rubric Folder", "type": "n8n-nodes-base.scheduleTrigger", "role": "승인 루브릭 폴더 폴링"},
+        {"name": "Read Approved Rubric", "type": "n8n-nodes-base.readWriteFile", "role": "승인 루브릭 파일 읽기"},
+        {"name": "Extract Approved Rubric", "type": "n8n-nodes-base.extractFromFile", "role": "루브릭 텍스트 추출"},
+        {"name": "Filter Approved Rubric Change", "type": "n8n-nodes-base.code", "role": "동일 루브릭 중복 실행 방지"},
+        {"name": "Read Student Answer Files", "type": "n8n-nodes-base.readWriteFile", "role": "학생 답안 파일 읽기"},
+        {"name": "Extract Student Answer Text", "type": "n8n-nodes-base.extractFromFile", "role": "답안 텍스트 추출"},
+        {"name": "Prepare Student Grading Items", "type": "n8n-nodes-base.code", "role": "학생별 채점 입력 생성"},
+        {"name": "Split In Batches - One Student", "type": "n8n-nodes-base.splitInBatches", "role": "학생 1명 단위 반복 처리"},
+        {"name": "Execute Grading Sub-Agent", "type": "n8n-nodes-base.executeWorkflow", "role": "하위 채점 에이전트 호출"},
+        {"name": "Format Result Files", "type": "n8n-nodes-base.code", "role": "텍스트/JSON 결과 포맷"},
+        {"name": "Convert Report Text to File", "type": "n8n-nodes-base.convertToFile", "role": "개별 리포트 파일 변환"},
+        {"name": "Write Student Result Text", "type": "n8n-nodes-base.readWriteFile", "role": "학생별 텍스트 결과 저장"},
+        {"name": "Convert Result JSON to File", "type": "n8n-nodes-base.convertToFile", "role": "JSON 결과 파일 변환"},
+        {"name": "Write Student Result JSON", "type": "n8n-nodes-base.readWriteFile", "role": "학생별 JSON 결과 저장"},
+        {"name": "IF Score Below 70", "type": "n8n-nodes-base.if", "role": "70점 미만 보충/70점 이상 심화 분기"},
+        {"name": "Generate Remedial Study Guide", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "보충 학습 가이드 생성"},
+        {"name": "Generate Advanced Study Guide", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "심화 학습 가이드 생성"},
+        {"name": "Prepare Study Guide File", "type": "n8n-nodes-base.code", "role": "학습 가이드 저장 내용 구성"},
+        {"name": "Convert Study Guide to File", "type": "n8n-nodes-base.convertToFile", "role": "학습 가이드 파일 변환"},
+        {"name": "Write Study Guide", "type": "n8n-nodes-base.readWriteFile", "role": "학습 가이드 저장"},
+        {"name": "Read Result JSON Files", "type": "n8n-nodes-base.readWriteFile", "role": "전체 결과 JSON 읽기"},
+        {"name": "Extract Result JSON Files", "type": "n8n-nodes-base.extractFromFile", "role": "전체 결과 JSON 텍스트 추출"},
+        {"name": "Aggregate Class Results", "type": "n8n-nodes-base.code", "role": "반 전체 결과 집계"},
+        {"name": "Analyze Class Weaknesses", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "반 전체 취약점 분석"},
+        {"name": "Prepare Class Analytics File", "type": "n8n-nodes-base.code", "role": "분석 리포트 구성"},
+        {"name": "Convert Analytics to File", "type": "n8n-nodes-base.convertToFile", "role": "분석 리포트 파일 변환"},
+        {"name": "Write Class Analytics Report", "type": "n8n-nodes-base.readWriteFile", "role": "분석 리포트 저장"},
+        {"name": "Prepare Spreadsheet Rows", "type": "n8n-nodes-base.code", "role": "스프레드시트 행 구성"},
+        {"name": "Convert Results to XLSX", "type": "n8n-nodes-base.spreadsheetFile", "role": "XLSX 변환"},
+        {"name": "Write Results Spreadsheet", "type": "n8n-nodes-base.readWriteFile", "role": "결과 스프레드시트 저장"}
+      ],
+      "connectionSummary": "승인 루브릭 폴링 -> 루브릭 읽기/추출/변경 필터 -> 답안 읽기/추출 -> 학생별 입력 생성 -> 배치 반복 -> 하위 채점 에이전트 호출 -> 결과 저장 -> 점수별 학습 가이드 생성 -> 전체 결과 집계 -> 반 분석 및 XLSX 저장",
+      "subWorkflowDependencies": [
+        "서술형 답안 채점 하위 에이전트 - 로컬 Ollama"
+      ],
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ]
+    },
+    {
+      "id": "lCO0qpkl8VDg0NQ2",
+      "name": "서술형 답안 채점 메인 파이프라인 - 로컬 Ollama",
+      "activeOnSource": false,
+      "nodeCount": 26,
+      "category": "alternative",
+      "purpose": "승인 루브릭 파일 변경 이벤트를 직접 감시해 채점 파이프라인을 실행한다.",
+      "trigger": {
+        "type": "localFileTrigger",
+        "description": "승인 루브릭 파일 또는 폴더 변경 이벤트 기반"
+      },
+      "inputs": [
+        "/data/approved/rubric_approved.md",
+        "/data/answers/*.txt"
+      ],
+      "outputs": [
+        "/data/results/{student_id}_result.txt",
+        "/data/results/{student_id}_result.json",
+        "/data/results/{student_id}_study_guide.md",
+        "/data/results/class_analytics.md"
+      ],
+      "nodes": [
+        {"name": "Watch Approved Rubric", "type": "n8n-nodes-base.localFileTrigger", "role": "승인 루브릭 파일 감시"},
+        {"name": "Read Approved Rubric", "type": "n8n-nodes-base.readWriteFile", "role": "루브릭 읽기"},
+        {"name": "Extract Approved Rubric", "type": "n8n-nodes-base.extractFromFile", "role": "루브릭 텍스트 추출"},
+        {"name": "Read Student Answer Files", "type": "n8n-nodes-base.readWriteFile", "role": "학생 답안 읽기"},
+        {"name": "Extract Student Answer Text", "type": "n8n-nodes-base.extractFromFile", "role": "답안 텍스트 추출"},
+        {"name": "Prepare Student Grading Items", "type": "n8n-nodes-base.code", "role": "학생별 채점 입력 구성"},
+        {"name": "Split In Batches - One Student", "type": "n8n-nodes-base.splitInBatches", "role": "학생별 반복"},
+        {"name": "Execute Grading Sub-Agent", "type": "n8n-nodes-base.executeWorkflow", "role": "하위 채점 에이전트 호출"},
+        {"name": "Format Result Files", "type": "n8n-nodes-base.code", "role": "결과 포맷"},
+        {"name": "Generate Remedial Study Guide / Generate Advanced Study Guide", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "점수 분기별 학습 가이드 생성"},
+        {"name": "Analyze Class Weaknesses", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "반 전체 취약점 분석"}
+      ],
+      "connectionSummary": "파일 감시 -> 루브릭/답안 읽기 -> 학생별 배치 -> 하위 채점 -> 결과 저장 -> 학습 가이드 -> 반 분석",
+      "subWorkflowDependencies": [
+        "서술형 답안 채점 하위 에이전트 - 로컬 Ollama"
+      ],
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ]
+    },
+    {
+      "id": "fSdfRrvLxcXvlu8J",
+      "name": "서술형 답안 채점 하위 에이전트 - 로컬 Ollama",
+      "activeOnSource": true,
+      "nodeCount": 3,
+      "category": "sub-agent",
+      "purpose": "학생 1명의 답안을 승인 루브릭 기준으로 채점하고 구조화된 JSON 결과를 반환한다.",
+      "trigger": {
+        "type": "executeWorkflowTrigger",
+        "description": "다른 워크플로에서 Execute Workflow 노드로 호출"
+      },
+      "inputs": [
+        "student_id",
+        "rubric_text",
+        "answer_text"
+      ],
+      "outputs": [
+        "student_id",
+        "score",
+        "reasoning",
+        "feedback"
+      ],
+      "nodes": [
+        {"name": "Receive Student Answer", "type": "n8n-nodes-base.executeWorkflowTrigger", "role": "상위 워크플로 입력 passthrough"},
+        {"name": "Grade with Rubric JSON Mode", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "루브릭 기반 채점. JSON 객체 하나만 반환하도록 지시"},
+        {"name": "Normalize Grade JSON", "type": "n8n-nodes-base.code", "role": "모델 응답 JSON 파싱, 점수 0~100 범위 보정, 파싱 실패 시 안전한 실패 결과 생성"}
+      ],
+      "connectionSummary": "입력 수신 -> Ollama JSON 채점 -> JSON 정규화",
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ],
+      "expectedOutputSchema": {
+        "student_id": "string",
+        "score": "number 0-100",
+        "reasoning": "string",
+        "feedback": "string"
+      }
+    },
+    {
+      "id": "20aAnSnG40UL8zqq",
+      "name": "데모 답안 파일 채점 - 하위 에이전트 호출",
+      "activeOnSource": false,
+      "nodeCount": 3,
+      "category": "demo",
+      "purpose": "HTTP POST로 받은 데모 답안 배열을 하위 채점 에이전트에 넘긴다.",
+      "trigger": {
+        "type": "webhook",
+        "method": "POST",
+        "path": "grade-demo-answer-files"
+      },
+      "inputs": [
+        "body.items[] with student_id, rubric_text, answer_text"
+      ],
+      "outputs": [
+        "하위 채점 에이전트의 JSON 결과 배열"
+      ],
+      "nodes": [
+        {"name": "Grade Demo Webhook", "type": "n8n-nodes-base.webhook", "role": "데모 채점 요청 수신"},
+        {"name": "Expand Submitted Answers", "type": "n8n-nodes-base.code", "role": "body.items 배열을 n8n item 배열로 펼침"},
+        {"name": "Execute Grading Sub-Agent", "type": "n8n-nodes-base.executeWorkflow", "role": "각 item을 하위 채점 에이전트로 전달"}
+      ],
+      "connectionSummary": "웹훅 -> items 펼치기 -> 하위 채점 에이전트 실행",
+      "subWorkflowDependencies": [
+        "서술형 답안 채점 하위 에이전트 - 로컬 Ollama"
+      ]
+    },
+    {
+      "id": "uIIvsWEsVCti7COE",
+      "name": "서술형 채점 데모 파일 생성",
+      "activeOnSource": false,
+      "nodeCount": 4,
+      "category": "demo",
+      "purpose": "샘플 루브릭과 학생 답안 파일을 생성해 로컬 채점 파이프라인 테스트 데이터를 준비한다.",
+      "trigger": {
+        "type": "webhook",
+        "method": "POST",
+        "path": "seed-essay-grading-demo-files"
+      },
+      "outputs": [
+        "/tmp/{run_id}_rubric_approved.md",
+        "/tmp/{run_id}_{student_answer}.txt"
+      ],
+      "nodes": [
+        {"name": "Seed Demo Webhook", "type": "n8n-nodes-base.webhook", "role": "데모 파일 생성 요청 수신"},
+        {"name": "Generate Rubric and Answer Files", "type": "n8n-nodes-base.code", "role": "샘플 루브릭과 답안 콘텐츠 생성"},
+        {"name": "Convert Content to File", "type": "n8n-nodes-base.convertToFile", "role": "텍스트를 파일 바이너리로 변환"},
+        {"name": "Write Demo Files", "type": "n8n-nodes-base.readWriteFile", "role": "데모 파일 저장"}
+      ],
+      "connectionSummary": "웹훅 -> 샘플 콘텐츠 생성 -> 파일 변환 -> 파일 저장"
+    },
+    {
+      "id": "hDsVsYli3xLqJqrv",
+      "name": "Ollama gpt-oss 연결 확인",
+      "activeOnSource": false,
+      "nodeCount": 3,
+      "category": "smoke-test",
+      "purpose": "Ollama gpt-oss 모델이 JSON 형식 응답을 반환하는지 확인한다.",
+      "trigger": {
+        "type": "webhook",
+        "method": "POST",
+        "path": "ollama-gpt-oss-smoke-test"
+      },
+      "nodes": [
+        {"name": "Smoke Test Webhook", "type": "n8n-nodes-base.webhook", "role": "스모크 테스트 요청 수신"},
+        {"name": "Ask gpt-oss", "type": "@n8n/n8n-nodes-langchain.ollama", "role": "정해진 JSON 객체 반환 요청"},
+        {"name": "Normalize Test Response", "type": "n8n-nodes-base.code", "role": "JSON 파싱 및 ok/model/message 필드 정규화"}
+      ],
+      "connectionSummary": "웹훅 -> Ollama 테스트 요청 -> 응답 정규화",
+      "credentialPlaceholders": [
+        {"nodeType": "@n8n/n8n-nodes-langchain.ollama", "credentialToReconnect": "Local Ollama - localhost 11434"}
+      ]
+    },
+    {
+      "id": "oiDTDNlbZVo9423S",
+      "name": "채점 하위 에이전트 gpt-oss 연결 확인",
+      "activeOnSource": false,
+      "nodeCount": 3,
+      "category": "smoke-test",
+      "purpose": "샘플 루브릭과 샘플 답안을 하위 채점 에이전트에 넣어 전체 채점 호출 경로를 확인한다.",
+      "trigger": {
+        "type": "webhook",
+        "method": "POST",
+        "path": "grading-subagent-gpt-oss-smoke-test"
+      },
+      "nodes": [
+        {"name": "Grading Smoke Webhook", "type": "n8n-nodes-base.webhook", "role": "채점 스모크 테스트 요청 수신"},
+        {"name": "Prepare Sample Grading Input", "type": "n8n-nodes-base.code", "role": "샘플 student_id, rubric_text, answer_text 생성"},
+        {"name": "Execute gpt-oss Grader", "type": "n8n-nodes-base.executeWorkflow", "role": "하위 채점 에이전트 호출"}
+      ],
+      "connectionSummary": "웹훅 -> 샘플 입력 생성 -> 하위 채점 에이전트 실행",
+      "subWorkflowDependencies": [
+        "서술형 답안 채점 하위 에이전트 - 로컬 Ollama"
+      ]
+    },
+    {
+      "id": "SspQTBmbxliD6CFk",
+      "name": "에이전트",
+      "activeOnSource": false,
+      "nodeCount": 0,
+      "category": "placeholder",
+      "purpose": "노드가 없는 빈 워크플로. 현재 실행 경로에는 사용되지 않는다.",
+      "nodes": [],
+      "connectionSummary": "연결 없음"
+    }
+  ]
+}

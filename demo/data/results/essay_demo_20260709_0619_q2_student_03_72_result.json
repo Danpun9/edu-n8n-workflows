@@ -1,0 +1,6 @@
+{
+  "student_id": "essay_demo_20260709_0619_q2_student_03_72",
+  "score": 50,
+  "reasoning": "The answer correctly identifies the role of a rubric in preventing arbitrary evaluation and notes that JSON provides a consistent output format. However, it offers only a brief mention of hallucination prevention without explaining how the structured JSON or rubric contributes to consistency, evidence provision, or error detection. According to the rubric, this level of explanation corresponds to the 5–6 point range for question 2, which translates to 50 out of 100.",
+  "feedback": "Your response correctly points out that a rubric guides evaluation and that JSON offers a uniform output format. To improve, elaborate on how these elements enhance consistency across graders, provide concrete evidence for each criterion, and explain how the structured JSON helps detect hallucinations or errors in automated scoring."
+}

@@ -1,0 +1,8 @@
+학생: essay_demo_20260709_0619_q1_student_05_40
+점수: 10/100
+
+[점수 부여 이유]
+The answer fails to explain the purpose of a local environment or how it protects privacy and reduces costs. It merely states that results are acceptable whether local or cloud, mentions passwords for privacy, and says cost is borne by the school, without connecting these points to the benefits of local processing or Ollama-based LLMs. According to the rubric, this falls into the 0–2 point range, which corresponds to a 10 % score.
+
+[피드백]
+Your response does not address how using a local file system and an Ollama-based local LLM protects student data from external exposure or reduces operational costs compared to cloud APIs. To improve, explain that keeping data on-premises limits data transmission to third parties, discuss the cost savings of avoiding API usage fees, and describe how local processing can be more secure and budget‑friendly for educational institutions.

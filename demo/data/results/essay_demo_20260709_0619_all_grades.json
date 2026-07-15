@@ -1,0 +1,92 @@
+[
+  {
+    "student_id": "essay_demo_20260709_0619_q1_student_01_95",
+    "score": 100,
+    "reasoning": "The answer fully integrates all three elements—local file system usage, local LLM execution via Ollama, and avoidance of external API calls—to explain both privacy protection (no personal data sent externally) and cost reduction (reduced token usage). It also acknowledges operational security considerations. This satisfies the highest rubric tier (9–10 points), thus earning a perfect score.",
+    "feedback": "Excellent coverage of all required aspects with clear causal links. Consider briefly noting potential performance trade‑offs or scalability limits for future completeness."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q1_student_02_82",
+    "score": 100,
+    "reasoning": "The answer fully addresses all three key components of the rubric: it explains how using a local environment prevents student responses from being uploaded to external cloud services, thereby reducing privacy risks; it describes how an Ollama-based local LLM eliminates the need for internet API calls and thus saves on API usage costs; and it notes that storing data in a local folder simplifies file paths. Additionally, the response acknowledges operational limitations by mentioning the necessity of managing permissions and backups. This comprehensive integration meets the highest rubric level (9–10 points), warranting a perfect score.",
+    "feedback": "Excellent coverage of privacy protection, cost savings, and local infrastructure benefits. For further depth, consider elaborating on specific security measures (e.g., encryption at rest) or detailing how local processing impacts overall system performance."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q1_student_03_70",
+    "score": 60,
+    "reasoning": "The answer identifies that local AI keeps data on the student’s machine, which protects privacy by not sending answers to a company server, and notes that reduced API usage lowers cost. However, it does not fully explain how the local file system and Ollama-based LLM work together to eliminate external calls, nor does it discuss operational cautions or limitations. According to the rubric, this level of detail corresponds to a 5–6 point range; I assigned 6 points for addressing both privacy and cost but lacking full integration of all three elements.",
+    "feedback": "Your answer correctly mentions privacy benefits and cost savings from reduced API usage. To reach higher marks, explain how the local file system stores data securely, how Ollama runs the LLM locally without external calls, and discuss any operational considerations (e.g., resource requirements or model updates). Integrating these points will demonstrate a comprehensive understanding of all three components."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q1_student_04_55",
+    "score": 60,
+    "reasoning": "The answer acknowledges that local grading reduces internet usage and cost, and notes privacy benefits by keeping data on the local machine. However, it does not adequately explain how the local file system or a local LLM (Ollama) specifically contribute to these advantages, nor does it discuss the reduction of external API calls or operational considerations. According to the rubric, this level of explanation corresponds to 5–6 points; thus a score of 6 out of 10 is assigned, which converts to 60% on a 0–100 scale.",
+    "feedback": "Your answer correctly identifies cost savings and privacy benefits of local grading but lacks detail about how each component—local file system, local LLM, and reduced external API usage—contributes. To improve, explain the role of the local file system in storing student data securely, describe how a local LLM processes answers without sending them to external services, and discuss how eliminating API calls further reduces cost and potential privacy risks. Also consider mentioning operational challenges such as maintenance or scalability."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q1_student_05_40",
+    "score": 10,
+    "reasoning": "The answer fails to explain the purpose of a local environment or how it protects privacy and reduces costs. It merely states that results are acceptable whether local or cloud, mentions passwords for privacy, and says cost is borne by the school, without connecting these points to the benefits of local processing or Ollama-based LLMs. According to the rubric, this falls into the 0–2 point range, which corresponds to a 10 % score.",
+    "feedback": "Your response does not address how using a local file system and an Ollama-based local LLM protects student data from external exposure or reduces operational costs compared to cloud APIs. To improve, explain that keeping data on-premises limits data transmission to third parties, discuss the cost savings of avoiding API usage fees, and describe how local processing can be more secure and budget‑friendly for educational institutions."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q2_student_01_94",
+    "score": 80,
+    "reasoning": "The answer clearly explains that the rubric fixes the scoring criteria, reducing variability among students, and that detailed rubric allows the model to provide evidence of which criteria were met or missed. It also describes how the JSON output constraint (fixed fields such as student_id, score, reasoning, feedback) ensures stable downstream file creation and statistical analysis, thereby preventing hallucinations by disallowing extraneous evaluation items. This satisfies the rubric’s 7–8 point range: it connects rubric, evidence, JSON format, and prohibition of other criteria in a coherent way. The response does not explicitly discuss reproducibility, reviewability, or error detection, which would be required for a 9–10 score, so an 8/10 is appropriate.",
+    "feedback": "Excellent explanation of how the rubric and JSON constraints promote consistency and prevent hallucinations. To reach the highest level, consider adding discussion on reproducibility, auditability, and systematic error detection in automated grading."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q2_student_02_84",
+    "score": 80,
+    "reasoning": "The student answer correctly identifies that a detailed rubric promotes consistency in automated grading and explains that the model uses the rubric to match criteria, which addresses the rubric’s role. It also notes that JSON output facilitates easy storage of scores and feedback, covering the importance of the JSON constraint. Additionally, it mentions restricting evaluation outside the rubric to reduce hallucinations, linking to the prevention of fabricated reasoning. The response does not delve into deeper aspects such as reproducibility, reviewability, or error detection, which would be required for a 9–10 score. Therefore, according to the rubric’s 7–8 range criteria—connecting rubric, evidence, JSON format, and prohibition of extraneous evaluation—the answer merits an 8 out of 10, translating to 80%.",
+    "feedback": "Good job linking the rubric to consistency and explaining how JSON aids in storing results. To reach a higher score, consider discussing how these practices support reproducibility, enable reviewers to verify grading decisions, and help detect errors or inconsistencies in automated scoring."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q2_student_03_72",
+    "score": 50,
+    "reasoning": "The answer correctly identifies the role of a rubric in preventing arbitrary evaluation and notes that JSON provides a consistent output format. However, it offers only a brief mention of hallucination prevention without explaining how the structured JSON or rubric contributes to consistency, evidence provision, or error detection. According to the rubric, this level of explanation corresponds to the 5–6 point range for question 2, which translates to 50 out of 100.",
+    "feedback": "Your response correctly points out that a rubric guides evaluation and that JSON offers a uniform output format. To improve, elaborate on how these elements enhance consistency across graders, provide concrete evidence for each criterion, and explain how the structured JSON helps detect hallucinations or errors in automated scoring."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q2_student_04_58",
+    "score": 30,
+    "reasoning": "The response identifies the rubric as a table that assigns scores and notes that JSON is a computer-readable file format, but it does not explain how these elements contribute to scoring consistency, evidence provision, or hallucination prevention. According to the rubric, this level of explanation corresponds to 3–4 points; thus a score of 3 out of 10 (30 out of 100) is appropriate.",
+    "feedback": "Your answer correctly identifies what a rubric and JSON are, but it falls short in explaining why they are essential for consistent grading, providing evidence, and preventing hallucinations. In future responses, describe how the rubric establishes clear criteria that reduce subjectivity, how requiring a structured JSON output forces the model to produce verifiable evidence for each score component, and how these practices help detect and avoid fabricated or misleading information."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q2_student_05_42",
+    "score": 10,
+    "reasoning": "The response does not explain the role of a detailed rubric or the necessity of JSON output constraints. It incorrectly states that these elements are optional and dismisses hallucination as unimportant, providing no discussion of consistency, evidence, or hallucination prevention. According to the rubric, this falls into the 0–2 point range for question 2.",
+    "feedback": "To improve your answer, describe how a detailed rubric establishes clear, consistent criteria for scoring, how JSON output enforces a structured format that makes it easier to trace each score back to specific evidence in the student’s response, and how these practices help prevent hallucinations by requiring explicit justification. Include examples of potential errors if these constraints were omitted."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q3_student_01_96",
+    "score": 80,
+    "reasoning": "The answer correctly identifies the purpose of dividing the n8n workflow into stages: clarifying automation versus human review responsibilities, enabling teacher approval (Human‑in‑the‑loop), and isolating sub‑workflow logic for independent verification and error containment. It also notes reusability of reports and analysis. These points satisfy the rubric level 7–8 criteria—stability, responsibility, and maintainability are addressed. However, it does not explicitly describe step‑by‑step inputs/outputs or discuss consistency across evaluations, which would be required for a 9–10 score. Therefore an 8 out of 10 is appropriate, translating to 80 % overall.",
+    "feedback": "Good job explaining the key reasons for workflow segmentation and Human‑in‑the‑loop approval. To reach the highest rubric level, consider adding details about the specific inputs and outputs at each stage, how consistency is ensured across repeated evaluations, and any safeguards that maintain teacher control throughout the process."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q3_student_02_83",
+    "score": 80,
+    "reasoning": "The answer correctly identifies the purpose of separating stages (summary, problem generation, approval, grading, report creation) and explains that instructor approval via rubric ensures quality. It also notes that sub‑workflows process each student consistently and that errors can be isolated to a specific stage. These points satisfy the rubric’s 7–8 range by addressing Human‑in‑the‑loop benefits, consistency, stability, and error isolation. However, it does not explicitly discuss maintainability or responsibility in depth, nor detail input/output flows, so it falls short of the full 9–10 score.",
+    "feedback": "Good job outlining the key reasons for stage separation and instructor approval. To reach a higher score, elaborate on how each stage’s inputs and outputs are defined, explain how this structure supports maintainability and clear responsibility boundaries, and discuss any operational cautions or limitations."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q3_student_03_69",
+    "score": 60,
+    "reasoning": "The answer identifies multiple stages (data reading, problem creation, grading) and notes instructor approval for safety, as well as the use of sub-workflows for repetitive tasks. This satisfies rubric level 5–6: some aspects of the approval procedure and advantages of sub-agents are explained. However, it lacks discussion of stage-by-stage input/output, error isolation, consistency, responsibility, maintainability, or instructor control integration, which would be required for higher levels (7–10). Therefore a score of 6/10 is appropriate, translating to 60 out of 100.",
+    "feedback": "Your answer correctly identifies the basic stages and mentions instructor oversight and sub-workflow reuse. To improve, elaborate on how each stage’s inputs and outputs are handled, how errors are isolated between stages, and how this structure enhances stability, responsibility, maintainability, and overall consistency of the workflow."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q3_student_04_54",
+    "score": 30,
+    "reasoning": "The answer only notes that the workflow is split into multiple steps and mentions roles such as rubric checking, sub-agent grading, and result file creation. It does not explain why this separation is necessary for stability, responsibility, maintainability, or human‑in‑the‑loop benefits. According to the rubric, this level of explanation corresponds to the 3–4 point range, so a score of 3 out of 10 (30%) was assigned.",
+    "feedback": "Your response identifies some components of the workflow but lacks an explanation of why each step is important for system stability, accountability, and maintainability. To improve, describe how separating tasks into distinct stages helps isolate errors, ensures consistent grading, allows instructor oversight, and supports easier updates or troubleshooting."
+  },
+  {
+    "student_id": "essay_demo_20260709_0619_q3_student_05_41",
+    "score": 10,
+    "reasoning": "The answer fails to explain the rationale behind separating n8n workflows into distinct stages, nor does it discuss the approval process or benefits of a human‑in‑the‑loop design. It incorrectly states that step separation is unimportant and that teacher intervention slows down the system, which contradicts the rubric’s emphasis on stability, responsibility, maintainability, error isolation, and instructor control. According to the rubric, this corresponds to the 0–2 point range for question 3.",
+    "feedback": "Your response does not address why n8n workflows are divided into separate stages or how teacher approval contributes to system reliability and accountability. To improve, explain how each stage (content analysis, problem/rubric generation, instructor review, sub‑agent grading, report creation) isolates errors, ensures consistency, and preserves instructor oversight."
+  }
+]

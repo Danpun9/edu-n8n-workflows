@@ -1,0 +1,8 @@
+학생: essay_demo_20260709_0619_q1_student_01_95
+점수: 100/100
+
+[점수 부여 이유]
+The answer fully integrates all three elements—local file system usage, local LLM execution via Ollama, and avoidance of external API calls—to explain both privacy protection (no personal data sent externally) and cost reduction (reduced token usage). It also acknowledges operational security considerations. This satisfies the highest rubric tier (9–10 points), thus earning a perfect score.
+
+[피드백]
+Excellent coverage of all required aspects with clear causal links. Consider briefly noting potential performance trade‑offs or scalability limits for future completeness.
